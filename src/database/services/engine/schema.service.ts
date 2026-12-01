@@ -3,7 +3,7 @@ import { Client } from '../../models/client/client.model';
 import { logger } from '../../../logger/logger';
 import { ErrorHandler } from '../../../common/handlers/error.handler';
 import { Source } from '../../../database/database.connector';
-import { FindManyOptions, Like, Repository } from 'typeorm';
+import { FindManyOptions, IsNull, Like, Repository } from 'typeorm';
 import { SchemaMapper } from '../../mappers/engine/schema.mapper';
 import { BaseService } from '../base.service';
 import { uuid } from '../../../domain.types/miscellaneous/system.types';
@@ -16,8 +16,11 @@ import {
 import { Rule } from '../../models/engine/rule.model';
 import { Node } from '../../models/engine/node.model';
 import { Condition } from '../../models/engine/condition.model';
-import { CommonUtilsService } from './common.utils.service';
+import { DatabaseUtilsService } from './database.utils.service';
 import { NodeAction } from '../../models/engine/node.action.model';
+import { NodePath } from '../../models/engine/node.path.model';
+import { NodeInstance } from '../../models/engine/node.instance.model';
+import { SchemaInstance } from '../../models/engine/schema.instance.model';
 import { StringUtils } from '../../../common/utilities/string.utils';
 import { NodeType } from '../../../domain.types/engine/engine.enums';
 
@@ -39,7 +42,13 @@ export class SchemaService extends BaseService {
 
     _conditionRepository: Repository<Condition> = Source.getRepository(Condition);
 
-    _commonUtilsService: CommonUtilsService = new CommonUtilsService();
+    _pathRepository: Repository<NodePath> = Source.getRepository(NodePath);
+
+    _nodeInstanceRepository: Repository<NodeInstance> = Source.getRepository(NodeInstance);
+
+    _schemaInstanceRepository: Repository<SchemaInstance> = Source.getRepository(SchemaInstance);
+
+    _commonUtilsService: DatabaseUtilsService = new DatabaseUtilsService();
 
     //#endregion
 
@@ -79,13 +88,16 @@ export class SchemaService extends BaseService {
         }
 
         const schema = await this._schemaRepository.create({
-            TenantId       : createModel.TenantId,
-            ParentSchemaId : createModel.ParentSchemaId,
-            Name           : createModel.Name,
-            Description    : createModel.Description,
-            Type           : createModel.Type,
-            RootNodeId     : rootNodeRecord.id,
-            ContextParams  : createModel.ContextParams,
+            TenantId           : createModel.TenantId,
+            TenantCode         : createModel.TenantCode,
+            ParentSchemaId     : createModel.ParentSchemaId,
+            Name               : createModel.Name,
+            Description        : createModel.Description,
+            Type               : createModel.Type,
+            RootNodeId         : rootNodeRecord.id,
+            ExecuteImmediately : createModel.ExecuteImmediately,
+            ContextParams      : createModel.ContextParams,
+            RoutingPrompt      : createModel.RoutingPrompt,
         });
         var schemaRecord = await this._schemaRepository.save(schema);
 
@@ -176,6 +188,12 @@ export class SchemaService extends BaseService {
             if (model.ParentSchemaId != null) {
                 schema.ParentSchemaId = model.ParentSchemaId;
             }
+            if (model.ExecuteImmediately != null) {
+                schema.ExecuteImmediately = model.ExecuteImmediately;
+            }
+            if (model.RoutingPrompt != null) {
+                schema.RoutingPrompt = model.RoutingPrompt;
+            }
             const rootNode = await this._commonUtilsService.getNode(schema.RootNodeId);
             var record = await this._schemaRepository.save(schema);
             return SchemaMapper.toResponseDto(record, rootNode);
@@ -192,8 +210,133 @@ export class SchemaService extends BaseService {
                     id : id
                 }
             });
+            if (!record) {
+                ErrorHandler.throwNotFoundError('Schema not found!');
+            }
+            var nodes = await this._nodeRepository.find({
+                where  : { Schema : { id : id } },
+                select : ['id'],
+            });
+            var nodeIds = nodes.map(n => n.id);
+            if (nodeIds.length > 0) {
+ 
+                const pathRows: { path_id: string }[] = await this._pathRepository
+                    .createQueryBuilder('path')
+                    .select('path.id')
+                    .where('path.parentNodeId IN (:...nodeIds)', { nodeIds })
+                    .getRawMany();
+                var pathIds = pathRows.map(p => p.path_id);
+                
+                if (pathIds.length > 0) {
+                    await this._ruleRepository
+                        .createQueryBuilder()
+                        .delete()
+                        .from(Rule)
+                        .where('nodePathId IN (:...pathIds)', { pathIds })
+                        .execute();
+                }
+                await this._ruleRepository
+                    .createQueryBuilder()
+                    .delete()
+                    .from(Rule)
+                    .where('parentNodeId IN (:...nodeIds)', { nodeIds })
+                    .execute();
+                
+                await this._pathRepository
+                    .createQueryBuilder()
+                    .delete()
+                    .from(NodePath)
+                    .where('parentNodeId IN (:...nodeIds)', { nodeIds })
+                    .execute();
+
+                await this._actionRepository
+                    .createQueryBuilder()
+                    .delete()
+                    .from(NodeAction)
+                    .where('parentNodeId IN (:...nodeIds)', { nodeIds })
+                    .execute();
+
+                await this._schemaInstanceRepository
+                    .createQueryBuilder()
+                    .update(SchemaInstance)
+                    .set({ RootNodeInstance: null, CurrentNodeInstance: null })
+                    .where('schemaId = :id', { id })
+                    .execute();
+
+                await this._nodeInstanceRepository
+                    .createQueryBuilder()
+                    .update(NodeInstance)
+                    .set({ ParentNodeInstance: null })
+                    .where('nodeId IN (:...nodeIds)', { nodeIds })
+                    .execute();
+
+                await this._nodeInstanceRepository
+                    .createQueryBuilder()
+                    .delete()
+                    .from(NodeInstance)
+                    .where('nodeId IN (:...nodeIds)', { nodeIds })
+                    .execute();
+
+                await this._nodeRepository
+                    .createQueryBuilder()
+                    .update(Node)
+                    .set({ ParentNode: null })
+                    .where('id IN (:...nodeIds)', { nodeIds })
+                    .execute();
+
+                await this._nodeRepository
+                    .createQueryBuilder()
+                    .delete()
+                    .from(Node)
+                    .where('id IN (:...nodeIds)', { nodeIds })
+                    .execute();
+            }
+
+            await this._schemaInstanceRepository
+                .createQueryBuilder()
+                .delete()
+                .from(SchemaInstance)
+                .where('schemaId = :id', { id })
+                .execute();
             var result = await this._schemaRepository.remove(record);
             return result != null;
+        } catch (error) {
+            logger.error(error.message);
+            ErrorHandler.throwInternalServerError(error.message, 500);
+        }
+    };
+
+    public getRoutingPrompt = async (id: uuid): Promise<string | null> => {
+        try {
+            const schema = await this._schemaRepository.findOne({
+                where : {
+                    id : id
+                },
+                select : ['id', 'RoutingPrompt']
+            });
+            if (!schema) {
+                ErrorHandler.throwNotFoundError('Schema not found!');
+            }
+            return schema.RoutingPrompt;
+        } catch (error) {
+            logger.error(error.message);
+            ErrorHandler.throwInternalServerError(error.message, 500);
+        }
+    };
+
+    public setRoutingPrompt = async (id: uuid, routingPrompt: string): Promise<string> => {
+        try {
+            const schema = await this._schemaRepository.findOne({
+                where : {
+                    id : id
+                }
+            });
+            if (!schema) {
+                ErrorHandler.throwNotFoundError('Schema not found!');
+            }
+            schema.RoutingPrompt = routingPrompt;
+            const record = await this._schemaRepository.save(schema);
+            return record.RoutingPrompt;
         } catch (error) {
             logger.error(error.message);
             ErrorHandler.throwInternalServerError(error.message, 500);
@@ -205,6 +348,51 @@ export class SchemaService extends BaseService {
             var schemas = await this._schemaRepository.find({
                 where : {
                     TenantId : tenantId
+                },
+                relations : {
+                    Nodes : true,
+                }
+            });
+            var dtos: SchemaResponseDto[] = [];
+            for (var schema of schemas) {
+                const rootNode = await this._commonUtilsService.getNode(schema.RootNodeId);
+                var dto = SchemaMapper.toResponseDto(schema, rootNode);
+                dtos.push(dto);
+            }
+            return dtos;
+        } catch (error) {
+            logger.error(error.message);
+            ErrorHandler.throwInternalServerError(error.message, 500);
+        }
+    };
+
+    public getParentSchemasByTenantId = async (tenantId: uuid): Promise<SchemaResponseDto[]> => {
+        try {
+            var schemas = await this._schemaRepository.find({
+                where : {
+                    ParentSchemaId : IsNull(),
+                    TenantId       : tenantId
+                }
+            });
+            var dtos: SchemaResponseDto[] = [];
+            for (var schema of schemas) {
+                const rootNode = await this._commonUtilsService.getNode(schema.RootNodeId);
+                var dto = SchemaMapper.toResponseDto(schema, rootNode);
+                dtos.push(dto);
+            }
+            return dtos;
+        }
+        catch (error) {
+            logger.error(error.message);
+            ErrorHandler.throwInternalServerError(error.message, 500);
+        }
+    };
+
+    public getByTenantCode = async (tenantCode: string): Promise<SchemaResponseDto[]> => {
+        try {
+            var schemas = await this._schemaRepository.find({
+                where : {
+                    TenantCode : tenantCode
                 },
                 relations : {
                     Nodes : true,

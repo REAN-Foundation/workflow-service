@@ -3,7 +3,15 @@ import { ResponseHandler } from '../../../common/handlers/response.handler';
 import { NodeValidator } from './node.validator';
 import { NodeService } from '../../../database/services/engine/node.service';
 import { ErrorHandler } from '../../../common/handlers/error.handler';
-import { YesNoNodeCreateModel, NodeCreateModel, NodeSearchFilters, NodeUpdateModel, QuestionNodeCreateModel } from '../../../domain.types/engine/node.types';
+import {
+    LogicalYesNoActionNodeCreateModel,
+    NodeCreateModel,
+    NodeSearchFilters,
+    NodeUpdateModel,
+    QuestionNodeCreateModel,
+    LogicalTimerNodeCreateModel,
+    TimerNodeCreateModel
+} from '../../../domain.types/engine/node.types';
 import { uuid } from '../../../domain.types/miscellaneous/system.types';
 import { NodeType } from '../../../domain.types/engine/engine.enums';
 
@@ -50,12 +58,12 @@ export class NodeController {
         }
     };
 
-    createYesNoNode = async (request: express.Request, response: express.Response) => {
+    createLogicalYesNoActionNode = async (request: express.Request, response: express.Response) => {
         try {
-            var model: YesNoNodeCreateModel = await this._validator.validateCreateYesNoNodeRequest(request);
-            model.Type = NodeType.YesNoNode;
+            var model: LogicalYesNoActionNodeCreateModel = await this._validator.validateCreateLogicalYesNoActionNodeRequest(request);
+            model.Type = NodeType.LogicalYesNoActionNode;
 
-            const record = await this._service.createYesNoNode(model);
+            const record = await this._service.createLogicalYesNoActionNode(model);
             if (record === null) {
                 ErrorHandler.throwInternalServerError('Unable to add node!');
             }
@@ -66,10 +74,10 @@ export class NodeController {
         }
     };
 
-    createListeningNode = async (request: express.Request, response: express.Response) => {
+    createEventListenerNode = async (request: express.Request, response: express.Response) => {
         try {
             var model: NodeCreateModel = await this._validator.validateCreateRequest(request);
-            model.Type = NodeType.ListeningNode;
+            model.Type = NodeType.EventListenerNode;
 
             const record = await this._service.create(model);
             if (record === null) {
@@ -78,6 +86,55 @@ export class NodeController {
             const message = 'Node added successfully!';
             return ResponseHandler.success(request, response, message, 201, record);
         } catch (error) {
+            ResponseHandler.handleError(request, response, error);
+        }
+    };
+
+    createLogicalTimerNode = async (request: express.Request, response: express.Response) => {
+        try {
+            var model: LogicalTimerNodeCreateModel = await this._validator.validateCreateLogicalTimerNodeRequest(request);
+            model.Type = NodeType.LogicalTimerNode;
+
+            const record = await this._service.createLogicalTimerNode(model);
+            if (record === null) {
+                ErrorHandler.throwInternalServerError('Unable to add node!');
+            }
+            const message = 'Node added successfully!';
+            return ResponseHandler.success(request, response, message, 201, record);
+        } catch (error) {
+            ResponseHandler.handleError(request, response, error);
+        }
+    };
+
+    createTimerNode = async (request: express.Request, response: express.Response) => {
+        try {
+            var model: TimerNodeCreateModel = await this._validator.validateCreateTimerNodeRequest(request);
+            model.Type = NodeType.TimerNode;
+
+            const record = await this._service.create(model);
+            if (record === null) {
+                ErrorHandler.throwInternalServerError('Unable to add node!');
+            }
+            const message = 'Node added successfully!';
+            return ResponseHandler.success(request, response, message, 201, record);
+        } catch (error) {
+            ResponseHandler.handleError(request, response, error);
+        }
+    };
+
+    createTerminatorNode = async (request: express.Request, response: express.Response) => {
+        try {
+            var model: NodeCreateModel = await this._validator.validateCreateTerminatorNodeRequest(request);
+            model.Type = NodeType.TerminatorNode;
+
+            const record = await this._service.create(model);
+            if (record === null) {
+                ErrorHandler.throwInternalServerError('Unable to add node!');
+            }
+            const message = 'Node added successfully!';
+            return ResponseHandler.success(request, response, message, 201, record);
+        }
+        catch (error) {
             ResponseHandler.handleError(request, response, error);
         }
     };
@@ -135,6 +192,32 @@ export class NodeController {
             const message = 'Next node set successfully!';
             ResponseHandler.success(request, response, message, 200, updatedRecord);
         } catch (error) {
+            ResponseHandler.handleError(request, response, error);
+        }
+    };
+
+    setNextNodeOnTimerSuccess = async (request: express.Request, response: express.Response) => {
+        try {
+            const id = await this._validator.requestParamAsUUID(request, 'id');
+            const nextNodeId = await this._validator.requestParamAsUUID(request, 'nextNodeId');
+            const updatedRecord = await this._service.setNextNodeOnTimerSuccess(id, nextNodeId);
+            const message = 'Next node set successfully!';
+            ResponseHandler.success(request, response, message, 200, updatedRecord);
+        }
+        catch (error) {
+            ResponseHandler.handleError(request, response, error);
+        }
+    };
+
+    setNextNodeOnTimerTimeout = async (request: express.Request, response: express.Response) => {
+        try {
+            const id = await this._validator.requestParamAsUUID(request, 'id');
+            const nextNodeId = await this._validator.requestParamAsUUID(request, 'nextNodeId');
+            const updatedRecord = await this._service.setNextNodeOnTimerTimeout(id, nextNodeId);
+            const message = 'Next node set successfully!';
+            ResponseHandler.success(request, response, message, 200, updatedRecord);
+        }
+        catch (error) {
             ResponseHandler.handleError(request, response, error);
         }
     };

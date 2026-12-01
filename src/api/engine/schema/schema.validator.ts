@@ -12,19 +12,25 @@ export class SchemaValidator extends BaseValidator {
     public validateCreateRequest = async (request: express.Request): Promise<SchemaCreateModel> => {
         try {
             const schema = joi.object({
-                TenantId       : joi.string().uuid().required(),
-                Name           : joi.string().max(64).required(),
-                Type           : joi.string().valid(...Object.values(SchemaType)).required(),
-                Description    : joi.string().max(512).optional(),
-                ParentSchemaId : joi.string().uuid().optional(),
-                ContextParams  : joi.object({
+                TenantId           : joi.string().uuid().required(),
+                TenantCode         : joi.string().required(),
+                Name               : joi.string().max(64).required(),
+                Type               : joi.string().valid(...Object.values(SchemaType)).required(),
+                Description        : joi.string().max(512).optional(),
+                ParentSchemaId     : joi.string().uuid().optional(),
+                ExecuteImmediately : joi.boolean().optional(),
+                RoutingPrompt      : joi.string().optional(),
+                ContextParams      : joi.object({
                     Name   : joi.string().max(128).required(),
                     Params : joi.array().items(joi.object({
-                        Name        : joi.string().max(128).required(),
-                        Type        : joi.string().valid(...Object.values(ParamType)).required(),
-                        Description : joi.string().max(512).optional(),
-                        Value       : joi.any().allow(null).optional(),
-                        Key         : joi.string().max(256).optional(),
+                        Name                : joi.string().max(128).required(),
+                        Type                : joi.string().valid(...Object.values(ParamType)).required(),
+                        Description         : joi.string().max(512).optional(),
+                        Value               : joi.any().allow(null).optional(),
+                        Key                 : joi.string().max(256).optional(),
+                        Required            : joi.boolean().optional(),
+                        ComparisonThreshold : joi.number().allow(null).optional(),
+                        ComparisonUnit      : joi.string().allow(null).optional(),
                     })).required()
                 }).optional(),
                 RootNode : joi.object({
@@ -57,13 +63,16 @@ export class SchemaValidator extends BaseValidator {
             await schema.validateAsync(request.body);
 
             return {
-                TenantId       : request.body.TenantId,
-                ParentSchemaId : request.body.ParentSchemaId ?? null,
-                Name           : request.body.Name,
-                Description    : request.body.Description ?? null,
-                Type           : request.body.Type,
-                RootNode       : request.body.RootNode ?? null,
-                ContextParams  : request.body.ContextParams ?? null,
+                TenantId           : request.body.TenantId,
+                TenantCode         : request.body.TenantCode,
+                ParentSchemaId     : request.body.ParentSchemaId ?? null,
+                Name               : request.body.Name,
+                Description        : request.body.Description ?? null,
+                Type               : request.body.Type,
+                RootNode           : request.body.RootNode ?? null,
+                ExecuteImmediately : request.body.ExecuteImmediately ?? false,
+                ContextParams      : request.body.ContextParams ?? null,
+                RoutingPrompt      : request.body.RoutingPrompt ?? null,
             };
 
         } catch (error) {
@@ -74,27 +83,34 @@ export class SchemaValidator extends BaseValidator {
     public validateUpdateRequest = async (request: express.Request): Promise<SchemaUpdateModel|undefined> => {
         try {
             const schema = joi.object({
-                Name           : joi.string().max(64).optional(),
-                Type           : joi.string().valid(...Object.values(SchemaType)).optional(),
-                Description    : joi.string().max(512).optional(),
-                ParentSchemaId : joi.string().uuid().optional(),
-                ContextParams  : joi.object({
+                Name               : joi.string().max(64).optional(),
+                Type               : joi.string().valid(...Object.values(SchemaType)).optional(),
+                Description        : joi.string().max(512).optional(),
+                ParentSchemaId     : joi.string().uuid().optional(),
+                ExecuteImmediately : joi.boolean().optional(),
+                RoutingPrompt      : joi.string().optional(),
+                ContextParams      : joi.object({
                     Name   : joi.string().max(128).required(),
                     Params : joi.array().items(joi.object({
-                        Name        : joi.string().max(128).required(),
-                        Type        : joi.string().valid(...Object.values(ParamType)).required(),
-                        Description : joi.string().max(512).optional(),
-                        Value       : joi.any().required(),
+                        Name                : joi.string().max(128).required(),
+                        Type                : joi.string().valid(...Object.values(ParamType)).required(),
+                        Description         : joi.string().max(512).optional(),
+                        Value               : joi.any().required(),
+                        Required            : joi.boolean().optional(),
+                        ComparisonThreshold : joi.number().allow(null).optional(),
+                        ComparisonUnit      : joi.string().allow(null).optional(),
                     })).required()
                 }).optional(),
             });
             await schema.validateAsync(request.body);
             return {
-                Name           : request.body.Name ?? null,
-                Type           : request.body.Type ?? null,
-                ParentSchemaId : request.body.ParentSchemaId ?? null,
-                Description    : request.body.Description ?? null,
-                ContextParams  : request.body.ContextParams ?? null,
+                Name               : request.body.Name ?? null,
+                Type               : request.body.Type ?? null,
+                ParentSchemaId     : request.body.ParentSchemaId ?? null,
+                Description        : request.body.Description ?? null,
+                ExecuteImmediately : request.body.ExecuteImmediately ?? null,
+                ContextParams      : request.body.ContextParams ?? null,
+                RoutingPrompt      : request.body.RoutingPrompt ?? null,
             };
         } catch (error) {
             ErrorHandler.handleValidationError(error);

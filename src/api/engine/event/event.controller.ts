@@ -5,7 +5,7 @@ import { EventService } from '../../../database/services/engine/event.service';
 import { ErrorHandler } from '../../../common/handlers/error.handler';
 import { EventSearchFilters, EventCreateModel } from '../../../domain.types/engine/event.types';
 import { uuid } from '../../../domain.types/miscellaneous/system.types';
-import EventHandler from '../../../modules/engine.execution/event.handler';
+import EventHandler from '../../../modules/engine.execution/handlers/event.handler';
 
 ///////////////////////////////////////////////////////////////////////////////////////
 
@@ -26,7 +26,7 @@ export class EventController {
             if (record === null) {
                 ErrorHandler.throwInternalServerError('Unable to add event!');
             }
-            EventHandler.handle(record);
+            await EventHandler.handle(record);
             const message = 'Event created successfully!';
             return ResponseHandler.success(request, response, message, 201, record);
         } catch (error) {

@@ -1,12 +1,12 @@
 import { uuid } from "../miscellaneous/system.types";
-import { MessageChannelType, UserMessageType } from "./engine.enums";
+import { MessageChannelType, QuestionResponseType, UserMessageType } from "./engine.enums";
 import { Location } from "./common.types";
 import { Params } from "./params.types";
 
 ////////////////////////////////////////////////////////////////
-export interface QuestionOption {
+
+export interface QuestionAnswerOption {
     id?               : uuid;
-    NodeId?           : uuid;
     Text              : string;
     ImageUrl?         : string;
     Sequence          : number;
@@ -14,13 +14,15 @@ export interface QuestionOption {
 }
 
 export interface QuestionResponseMessage {
-    QuestionId          ?: uuid;
-    QuestionText        ?: string;
-    QuestionOptions     ?: QuestionOption[];
-    ChosenOption        ?: string;
-    ChosenOptionSequence?: number;
-    PreviousMessageId   ?: uuid;
-    PreviousNodeId      ?: uuid;
+    QuestionId                      ?: uuid;
+    QuestionText                    ?: string;
+    QuestionOptions                 ?: QuestionAnswerOption[];
+    QuestionResponseType            ?: QuestionResponseType;
+    ResponseContent                 ?: string | number | boolean | any[];
+    SingleChoiceChosenOption        ?: string;
+    SingleChoiceChosenOptionSequence?: number;
+    PreviousMessageId               ?: uuid;
+    PreviousNodeId                  ?: uuid;
 }
 
 export interface MessagePayload {
@@ -44,21 +46,22 @@ export interface MessagePayload {
 }
 
 // Back and forth
-export interface WorkflowMessageEvent {
-    Phone?           : string;
-    EventTimestamp   : Date;
-    MessageType      : UserMessageType;
-    MessageChannel   : MessageChannelType;
-    TextMessage     ?: string;
-    ImageUrl        ?: string;
-    AudioUrl        ?: string;
-    VideoUrl        ?: string;
-    Location        ?: Location;
-    FileUrl         ?: string;
-    Question        ?: string;
-    QuestionOptions ?: QuestionOption[];
-    QuestionResponse?: QuestionResponseMessage;
-    Placeholders    ?: { Key: string, Value: string }[];
-    Payload         ?: MessagePayload;
+export interface WorkflowMessage {
+    Phone?               : string;
+    EventTimestamp       : Date;
+    MessageType          : UserMessageType;
+    MessageChannel       : MessageChannelType;
+    TextMessage         ?: string;
+    ImageUrl            ?: string;
+    AudioUrl            ?: string;
+    VideoUrl            ?: string;
+    Location            ?: Location;
+    FileUrl             ?: string;
+    QuestionText        ?: string;
+    QuestionOptions     ?: QuestionAnswerOption[];
+    QuestionResponseType?: QuestionResponseType;
+    QuestionResponse    ?: QuestionResponseMessage;
+    Placeholders        ?: { Key: string, Value: string }[];
+    Payload             ?: MessagePayload;
 }
 ////////////////////////////////////////////////////////////////

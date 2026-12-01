@@ -8,21 +8,45 @@ export enum WorkflowActivityType {
     NodeAction        = 'NodeAction',
     SystemEvent       = 'SystemEvent',
     SwitchCurrentNode = 'SwitchCurrentNode',
+    TerminateWorkflow = 'TerminateWorkflow',
+    Broadcasting      = 'Broadcasting',
+    Idle              = 'Idle',
 }
 
+export enum EventType {
+    UserMessage          = 'UserMessage',
+    SystemMessage        = 'SystemMessage',
+    TerminateWorkflow    = 'TerminateWorkflow',
+    TriggerChildWorkflow = 'TriggerChildWorkflow',
+}
+
+export const EventTypeList: EventType[] = [
+    EventType.UserMessage,
+    EventType.SystemMessage,
+    EventType.TerminateWorkflow,
+    EventType.TriggerChildWorkflow
+];
+
 export enum ParamType {
-    Phonenumber      = "Phonenumber",
+    Phone            = "Phone",
     Email            = "Email",
     Location         = "Location",
+    MessageChannel   = "MessageChannel",
     RestApiParams    = "RestApiParams",
     Date             = "Date",
     DateTime         = "DateTime",
+    Timestamp        = "Timestamp",
+    Timezone         = "Timezone",
+    Locale           = "Locale",
     Float            = 'Float',
     Integer          = 'Integer',
     Boolean          = 'Boolean',
     Text             = 'Text',
+    RandomCode       = 'RandomCode',
     Array            = 'Array',
     Object           = 'Object',
+    ObjectKey        = 'ObjectKey',
+    ObjectParam      = 'ObjectParam',
     Placeholder      = 'Placeholder',
     NodeId           = 'NodeId',
     SchemaId         = 'SchemaId',
@@ -31,6 +55,7 @@ export enum ParamType {
     QuestionId       = 'QuestionId',
     ChannelMessageId = 'ChannelMessageId',
     Unknown          = 'Unknown',
+
 }
 
 export const SchemaTypeList: SchemaType[] = [
@@ -46,6 +71,7 @@ export enum UserMessageType {
     Location = 'Location',
     File     = 'File',
     Question = 'Question',
+    QuestionResponse = 'QuestionResponse',
     Image    = 'Image',
 }
 
@@ -56,6 +82,9 @@ export const MessageTypeList: UserMessageType[] = [
     UserMessageType.Link,
     UserMessageType.Location,
     UserMessageType.File,
+    UserMessageType.Question,
+    UserMessageType.QuestionResponse,
+    UserMessageType.Image,
 ];
 
 export enum MessageChannelType {
@@ -73,55 +102,93 @@ export const MessageChannelList: MessageChannelType[] = [
 ];
 
 export enum NodeType {
-    ExecutionNode = 'ExecutionNode',
-    QuestionNode  = 'QuestionNode',
-    ListeningNode = 'ListeningNode',
-    YesNoNode     = 'YesNoNode',
-    WaitNode      = 'WaitNode',
+    ExecutionNode          = 'ExecutionNode',
+    QuestionNode           = 'QuestionNode',
+    EventListenerNode      = 'EventListenerNode',
+    LogicalYesNoActionNode = 'LogicalYesNoActionNode',
+    TimerNode              = 'TimerNode',
+    LogicalTimerNode       = 'LogicalTimerNode',    //Timer node executes some rule-logic once it times out
+    TerminatorNode         = 'TerminatorNode',
+    BroadcastNode          = 'BroadcastNode',
+    IdleNode               = 'IdleNode',
 }
 
 export const NodeTypeList: NodeType[] = [
     NodeType.ExecutionNode,
     NodeType.QuestionNode,
-    NodeType.ListeningNode,
-    NodeType.YesNoNode,
-    NodeType.WaitNode,
+    NodeType.EventListenerNode,
+    NodeType.LogicalYesNoActionNode,
+    NodeType.TimerNode,
+    NodeType.LogicalTimerNode,
+    NodeType.TerminatorNode,
+    NodeType.BroadcastNode,
+    NodeType.IdleNode,
 ];
 
 export enum ActionType {
-    TriggerListeningNode   = 'TriggerListeningNode',
-    TriggerWaitNode        = 'TriggerWaitNode',
-    TriggerAnotherWorkflow = 'TriggerAnotherWorkflow',
-    SendMessage            = 'SendMessage',
-    SendMultipleMessages   = 'SendMultipleMessages',
-    SendEmail              = 'SendEmail',
-    SendSms                = 'SendSms',
-    RestApiCall            = 'RestApiCall',
-    PythonFunCall          = 'PythonFunCall',
-    LambdaFunCall          = 'LambdaFunCall',
-    StoreToSqlDb           = 'StoreToSqlDb',
-    GetFromSqlDb           = 'GetFromSqlDb',
-    StoreToAlmanac         = 'StoreToAlmanac',
-    ExistsInAlmanac        = 'ExistsInAlmanac',
-    GetFromAlmanac         = 'GetFromAlmanac',
-    UpdateContextParams    = 'UpdateContextParams',
-    Exit                   = 'Exit',
-    Continue               = 'Continue',
+    TriggerEventListenerNode        = 'TriggerEventListenerNode',
+    TriggerTimerNode                = 'TriggerTimerNode',
+    TriggerLogicalTimerNode         = 'TriggerLogicalTimerNode',
+    TriggerChildWorkflow            = 'TriggerChildWorkflow',
+    TriggerMultipleChildrenWorkflow = 'TriggerMultipleChildrenWorkflow',
+    TerminateChildInstances         = 'TerminateChildInstances',
+    SendMessage                     = 'SendMessage',
+    SendMultipleMessagesToOneUser   = 'SendMultipleMessagesToOneUser',
+    SendOneMessageToMultipleUsers   = 'SendOneMessageToMultipleUsers',
+    SendEmail                       = 'SendEmail',
+    SendSms                         = 'SendSms',
+    SetNextNode                     = 'SetNextNode',
+    RestApiCall                     = 'RestApiCall',
+    PythonFunCall                   = 'PythonFunCall',
+    LambdaFunCall                   = 'LambdaFunCall',
+    StoreToSqlDb                    = 'StoreToSqlDb',
+    GetFromSqlDb                    = 'GetFromSqlDb',
+    StoreToAlmanac                  = 'StoreToAlmanac',
+    ExistsInAlmanac                 = 'ExistsInAlmanac',
+    GetFromAlmanac                  = 'GetFromAlmanac',
+    UpdateContextParams             = 'UpdateContextParams',
+    GenerateRandomCode              = 'GenerateRandomCode',
+    ArraySort                       = 'ArraySort',
+    ArrayFilter                     = 'ArrayFilter',
+    ArrayGetElement                 = 'ArrayGetElement',
+    GetObjectParam                  = 'GetObjectParam',
+    ConstructTextArrayFromTemplate  = 'ConstructTextArrayFromTemplate',
+    ConstructTextFromTemplate       = 'ConstructTextFromTemplate',
+    ConstructObject                 = 'ConstructObject',
+    Exit                            = 'Exit',
+    Continue                        = 'Continue',
 }
 
 export const ActionTypeList: ActionType[] = [
-    ActionType.TriggerListeningNode,
-    ActionType.TriggerWaitNode,
-    ActionType.TriggerAnotherWorkflow,
+    ActionType.TriggerEventListenerNode,
+    ActionType.TriggerTimerNode,
+    ActionType.TriggerLogicalTimerNode,
+    ActionType.TriggerChildWorkflow,
+    ActionType.TriggerMultipleChildrenWorkflow,
+    ActionType.TerminateChildInstances,
     ActionType.SendMessage,
+    ActionType.SendMultipleMessagesToOneUser,
+    ActionType.SendOneMessageToMultipleUsers,
     ActionType.SendEmail,
     ActionType.SendSms,
+    ActionType.SetNextNode,
     ActionType.RestApiCall,
     ActionType.PythonFunCall,
     ActionType.LambdaFunCall,
     ActionType.StoreToSqlDb,
+    ActionType.GetFromSqlDb,
     ActionType.StoreToAlmanac,
+    ActionType.ExistsInAlmanac,
     ActionType.GetFromAlmanac,
+    ActionType.UpdateContextParams,
+    ActionType.GenerateRandomCode,
+    ActionType.ArraySort,
+    ActionType.ArrayFilter,
+    ActionType.ArrayGetElement,
+    ActionType.GetObjectParam,
+    ActionType.ConstructTextArrayFromTemplate,
+    ActionType.ConstructTextFromTemplate,
+    ActionType.ConstructObject,
     ActionType.Exit,
     ActionType.Continue,
 ];
@@ -211,6 +278,8 @@ export enum LogicalOperatorType {
     In                        = 'In',
     NotIn                     = 'NotIn',
     Contains                  = 'Contains',
+    IsEmpty                   = 'IsEmpty',
+    IsNotEmpty                = 'IsNotEmpty',
     DoesNotContain            = 'DoesNotContain',
     Between                   = 'Between',
     IsTrue                    = 'IsTrue',
@@ -231,6 +300,8 @@ export const LogicalOperatorList: LogicalOperatorType[] = [
     LogicalOperatorType.In,
     LogicalOperatorType.NotIn,
     LogicalOperatorType.Contains,
+    LogicalOperatorType.IsEmpty,
+    LogicalOperatorType.IsNotEmpty,
     LogicalOperatorType.DoesNotContain,
     LogicalOperatorType.Between,
     LogicalOperatorType.IsTrue,
@@ -260,13 +331,17 @@ export const MathematicalOperatorList: MathematicalOperatorType[] = [
 ];
 
 export enum OperandDataType {
-    Float   = 'Float',
-    Integer = 'Integer',
-    Boolean = 'Boolean',
-    Text    = 'Text',
-    Array   = 'Array',
-    Object  = 'Object',
-    Date    = 'Date',
+    Float        = 'Float',
+    Integer      = 'Integer',
+    Boolean      = 'Boolean',
+    Text         = 'Text',
+    Array        = 'Array',
+    Object       = 'Object',
+    Date         = 'Date',
+    TextArray    = 'TextArray',
+    IntegerArray = 'IntegerArray',
+    FloatArray   = 'FloatArray',
+    BooleanArray = 'BooleanArray',
 }
 
 export const ConditionOperandDataTypeList: OperandDataType[] = [
@@ -277,6 +352,10 @@ export const ConditionOperandDataTypeList: OperandDataType[] = [
     OperandDataType.Array,
     OperandDataType.Object,
     OperandDataType.Date,
+    OperandDataType.TextArray,
+    OperandDataType.IntegerArray,
+    OperandDataType.FloatArray,
+    OperandDataType.BooleanArray,
 ];
 
 export enum ExecutionStatus {
@@ -310,6 +389,7 @@ export enum InputSourceType {
 export const InputSourceTypeList: InputSourceType[] = [
     InputSourceType.UserEvent,
     InputSourceType.SystemEvent,
+    InputSourceType.SystemData,
     InputSourceType.Database,
     InputSourceType.Almanac,
     InputSourceType.ApiEndpoint,
@@ -321,14 +401,19 @@ export const InputSourceTypeList: InputSourceType[] = [
 ];
 
 export enum OutputDestinationType {
-    Database    = "Database",
-    Almanac     = "Almanac",
-    ApiEndpoint = "ApiEndpoint",
-    None        = "None",
+    Database            = "Database",
+    Almanac             = "Almanac",
+    ParentSchemaAlmanac = "ParentSchemaAlmanac",
+    ChildSchemaAlmanac  = "ChildSchemaAlmanac",
+    ApiEndpoint         = "ApiEndpoint",
+    None                = "None",
 }
 
 export const OutputSourceTypeList: OutputDestinationType[] = [
     OutputDestinationType.Database,
     OutputDestinationType.Almanac,
+    OutputDestinationType.ParentSchemaAlmanac,
+    OutputDestinationType.ChildSchemaAlmanac,
     OutputDestinationType.ApiEndpoint,
+    OutputDestinationType.None,
 ];

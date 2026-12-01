@@ -5,6 +5,7 @@ import {
     AuthenticationType,
     AuthorizationType, Configurations,
     FileStorageProvider,
+    MessagingProvider,
     Processor,
     ProcessorsProvider
 } from './configuration.types';
@@ -26,11 +27,14 @@ export class ConfigurationManager {
                 Authentication : configuration.Auth.Authentication as AuthenticationType,
                 Authorization  : configuration.Auth.Authorization as AuthorizationType,
             },
-            Processor: {
-                Provider: configuration.Processor?.Provider as ProcessorsProvider,
+            Processor : {
+                Provider : configuration.Processor?.Provider as ProcessorsProvider,
             },
             FileStorage : {
                 Provider : configuration.FileStorage.Provider as FileStorageProvider,
+            },
+            Messaging : {
+                Provider : ((configuration as any).Communication?.Messaging?.Provider ?? 'BotWrapper') as MessagingProvider,
             },
             TemporaryFolders : {
                 Upload                     : configuration.TemporaryFolders.Upload as string,
@@ -82,6 +86,10 @@ export class ConfigurationManager {
 
     public static get FileStorageProvider(): FileStorageProvider {
         return ConfigurationManager._config.FileStorage.Provider;
+    }
+
+    public static get MessagingProvider(): MessagingProvider {
+        return ConfigurationManager._config.Messaging.Provider;
     }
 
     public static get UploadTemporaryFolder(): string {

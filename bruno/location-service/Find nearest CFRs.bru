@@ -1,0 +1,18 @@
+meta {
+  name: Find nearest CFRs
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/{{TENANT_ID}}/nearest-responders?latitude=18.503620564597&longitude=73.900913447142&radiusInKm=5&itemsPerPage=3
+  body: none
+  auth: none
+}
+
+params:query {
+  latitude: 18.503620564597
+  longitude: 73.900913447142
+  radiusInKm: 5
+  itemsPerPage: 3
+}

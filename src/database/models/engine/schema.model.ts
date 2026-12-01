@@ -35,8 +35,14 @@ export class Schema {
     @Column({ type: 'uuid', nullable: false })
     TenantId : string;
 
+    @Column({ type: 'varchar', length: 256, nullable: false })
+    TenantCode : string;
+
     @Column({ type: 'uuid', nullable: true })
     RootNodeId: string;
+
+    @Column({ type: 'boolean', nullable: false, default: false })
+    ExecuteImmediately: boolean;
 
     @OneToMany(() => Node, (node) => node.Schema, {
         cascade : true,
@@ -45,6 +51,9 @@ export class Schema {
 
     @Column({ type: 'simple-json', nullable: true })
     ContextParams : ContextParams;
+
+    @Column({ type: 'text', nullable: true })
+    RoutingPrompt : string;
 
     @CreateDateColumn()
     CreatedAt : Date;

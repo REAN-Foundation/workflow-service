@@ -29,7 +29,6 @@ export class UserController {
 
     _validator: UserValidator = new UserValidator();
 
-
     //#endregion
 
     create = async (request: express.Request, response: express.Response): Promise <void> => {
@@ -124,7 +123,8 @@ export class UserController {
             const accessToken = await AuthHandler.generateUserSessionToken(currentUser);
             const result = {
                 User        : currentUser,
-                AccessToken : accessToken
+                AccessToken : accessToken,
+                ExpiresIn   : loginSession.ValidTill
             };
             const message = 'User logged in successfully!';
             ResponseHandler.success(request, response, message, 200, result);
@@ -179,6 +179,7 @@ export class UserController {
     //         const result = {
     //             User        : currentUser,
     //             AccessToken : accessToken
+    //         };  ExpiresIn   : loginSession.ValidTill
     //         };
     //         const message = 'User logged in successfully!';
     //         ResponseHandler.success(request, response, message, 200, result);

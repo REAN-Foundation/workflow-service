@@ -14,13 +14,15 @@ export class SchemaMapper {
             return null;
         }
         const dto: SchemaResponseDto = {
-            id             : schema.id,
-            Type           : schema.Type,
-            TenantId       : schema.TenantId,
-            Name           : schema.Name,
-            Description    : schema.Description,
-            ParentSchemaId : schema.ParentSchemaId,
-            RootNode       : rootNode ? {
+            id                 : schema.id,
+            Type               : schema.Type,
+            TenantId           : schema.TenantId,
+            TenantCode         : schema.TenantCode,
+            Name               : schema.Name,
+            Description        : schema.Description,
+            ParentSchemaId     : schema.ParentSchemaId,
+            ExecuteImmediately : schema.ExecuteImmediately,
+            RootNode           : rootNode ? {
                 id          : rootNode.id,
                 Description : rootNode.Description,
                 Name        : rootNode.Name,
@@ -29,6 +31,7 @@ export class SchemaMapper {
                 NextNodeId  : rootNode.NextNodeId,
             } : null,
             ContextParams : schema.ContextParams,
+            RoutingPrompt : schema.RoutingPrompt,
             CreatedAt     : schema.CreatedAt,
             UpdatedAt     : schema.UpdatedAt,
         };

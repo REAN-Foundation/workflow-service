@@ -1,5 +1,5 @@
 {
-    "SystemIdentifier": "Awards Service",
+    "SystemIdentifier": "Workflow Service",
     "Auth" : {
         "Authentication": "Custom",
         "Authorization": "Custom"
@@ -13,6 +13,9 @@
         },
         "Email": {
             "Provider": "Mock"
+        },
+        "Messaging": {
+            "Provider": "Mock"
         }
     },
     "Processor" : {
@@ -25,6 +28,6 @@
     },
     "MaxUploadFileSize": 104857600,
     "JwtExpiresIn": 2592000,
-    "Logger" : "Pino",
+    "Logger" : "Winston",
     "UseHTTPLogging" : true
 }

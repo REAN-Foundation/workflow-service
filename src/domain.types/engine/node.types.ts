@@ -7,7 +7,7 @@ import {
 } from "../miscellaneous/system.types";
 import { NodeType, QuestionResponseType } from "./engine.enums";
 import { ActionInputParams } from "./params.types";
-import { QuestionOption } from "./user.event.types";
+import { QuestionAnswerOption } from "./user.event.types";
 import { NodeActionCreateModel, NodeActionResponseDto } from "./node.action.types";
 
 //////////////////////////////////////////////////////////////
@@ -25,7 +25,7 @@ export interface NodeCreateModel {
     Input                ?: ActionInputParams;
 }
 
-export interface YesNoNodeCreateModel extends NodeCreateModel {
+export interface LogicalYesNoActionNodeCreateModel extends NodeCreateModel {
     YesAction : NodeActionCreateModel,
     NoAction  : NodeActionCreateModel,
 }
@@ -33,7 +33,17 @@ export interface YesNoNodeCreateModel extends NodeCreateModel {
 export interface QuestionNodeCreateModel extends NodeCreateModel {
     QuestionText : string;
     ResponseType : QuestionResponseType;
-    Options      : QuestionOption[];
+    Options      : QuestionAnswerOption[];
+}
+
+export interface LogicalTimerNodeCreateModel extends NodeCreateModel {
+    NumberOfTries: number;
+    NextNodeIdOnSuccess: uuid | null;
+    NextNodeIdOnTimeout: uuid | null;
+}
+
+export interface TimerNodeCreateModel extends NodeCreateModel {
+    NumberOfTries: number;
 }
 
 export interface NodeUpdateModel {
@@ -71,16 +81,19 @@ export interface NodeResponseDto {
     Question ? : {
         ResponseType : QuestionResponseType;
         QuestionText?: string;
-        Options?     : QuestionOption[];
+        Options?     : QuestionAnswerOption[];
     },
     NextNodeId  ?: uuid;
     Actions      : NodeActionResponseDto[];
     YesAction   ?: NodeActionResponseDto;
     NoAction    ?: NodeActionResponseDto;
     DelaySeconds?: number;
+    NumberOfTries: number;
     RuleId?      : uuid;
     RawData?     : any;
     Input?       : ActionInputParams;
+    NextNodeIdOnSuccess: uuid | null;
+    NextNodeIdOnTimeout: uuid | null;
     CreatedAt    : Date;
     UpdatedAt    : Date;
 }

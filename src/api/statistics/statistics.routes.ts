@@ -10,10 +10,10 @@ export const register = (app: express.Application): void => {
     const controller = new StatisticsController();
     const contextBase = 'Statistics';
 
-    router.get('/workflow-instances', Auth.handle(`${contextBase}.WorkflowInstanceStats`, true, true, true), controller.getWorkflowInstanceStats);
-    router.get('/workflows', Auth.handle(`${contextBase}.WorkflowDefinitionStats`, true, true, true), controller.getWorkflowDefinitionStats);
-    router.get('/daily-trend', Auth.handle(`${contextBase}.DailyTrend`, true, true, true), controller.getDailySchemaInstanceTrend);
-    router.get('/workflow-insights', Auth.handle(`${contextBase}.WorkflowInsights`, true, true, true), controller.getWorkflowInsights);
+    router.get('/workflow-instances', Auth.handle(`${contextBase}.WorkflowInstanceStats`, true, false, false), controller.getWorkflowInstanceStats);
+    router.get('/workflows', Auth.handle(`${contextBase}.WorkflowDefinitionStats`, true, false, false), controller.getWorkflowDefinitionStats);
+    router.get('/daily-trend', Auth.handle(`${contextBase}.DailyTrend`, true, false, false), controller.getDailySchemaInstanceTrend);
+    router.get('/workflow-insights', Auth.handle(`${contextBase}.WorkflowInsights`, true, false, false), controller.getWorkflowInsights);
 
     app.use('/api/v1/statistics', router);
 };

@@ -209,19 +209,36 @@ export class StatisticsService extends BaseService {
                     where.CreatedAt = Between(filters.CreatedDateFrom ?? new Date(0), filters.CreatedDateTo ?? new Date());
                 }
 
-                const search: FindManyOptions<SchemaInstance> = { where, order: { CreatedAt: 'DESC' } };
-                const { search: s, pageIndex, limit } = this.addSortingAndPagination(search, filters);
+                const search: FindManyOptions<SchemaInstance> = { where };
+                const { search: s, pageIndex, limit } = this.addSortingAndPagination(search, {
+                    ...filters,
+                    OrderBy : 'CreatedAt',
+                    Order   : 'descending',
+                });
                 const [list, count] = await this._schemaInstanceRepository.findAndCount(s);
 
-                const items: SchemaInstanceListItem[] = list.map(si => {
+                const allFields: string[] = [...fields];
+                const knownFields = new Set<string>(fields);
+                const almanacMaps: Record<string, any>[] = list.map(si => {
                     const entries: AlmanacEntry[] = (si.AlmanacObjects ?? []).map((a: any) => ({ Key: a.Name, Value: a.Data }));
                     const almanacMap: Record<string, any> = {};
                     entries.forEach(e => {
+                        if (e.Key == null) {
+                            return;
+                        }
                         almanacMap[e.Key] = e.Value;
+                        if (!knownFields.has(e.Key)) {
+                            knownFields.add(e.Key);
+                            allFields.push(e.Key);
+                        }
                     });
+                    return almanacMap;
+                });
 
+                const items: SchemaInstanceListItem[] = list.map((si, index) => {
+                    const almanacMap = almanacMaps[index];
                     const fieldValues: Record<string, any> = {};
-                    for (const key of fields) {
+                    for (const key of allFields) {
                         if (Object.prototype.hasOwnProperty.call(almanacMap, key)) {
                             fieldValues[key] = almanacMap[key];
                         } else {
@@ -247,6 +264,7 @@ export class StatisticsService extends BaseService {
                     Order            : 'descending',
                     OrderedBy        : 'CreatedAt',
                     FieldDefinitions : fields,
+                    AdditionalFields : allFields.slice(fields.length),
                     Items            : items
                 };
             } catch (error) {

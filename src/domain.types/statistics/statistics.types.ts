@@ -104,5 +104,6 @@ export interface SchemaInstanceListItem {
 
 export interface WorkflowInsightsResponseDto extends BaseSearchResults {
     FieldDefinitions? : string[];
+    AdditionalFields? : string[];
     Items            : SchemaInstanceListItem[];
 }
